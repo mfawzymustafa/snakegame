@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nokia Snake Game</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            color: #ecf0f1;
+            transition: background 0.5s ease;
+        }
+
+        /* Theme Variables */
+        .theme-classic {
+            background: #2c3e50;
+        }
+
+        .theme-neon {
+            background: linear-gradient(135deg, #0f0f23, #1a1a2e);
+        }
+
+        .theme-retro {
+            background: linear-gradient(135deg, #654321, #8B4513);
+        }
+
+        .theme-ocean {
+            background: linear-gradient(135deg, #006994, #0077be);
+        }
+
+        .game-container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            border: 3px solid #7f8c8d;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            margin-bottom: 15px;
+            font-size: 2.2em;
+            color: #f1c40f;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .theme-selector {
+            margin: 15px 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .theme-btn {
+            padding: 8px 15px;
+            border: 2px solid #fff;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+
+        .theme-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .theme-btn.active {
+            background: #f1c40f;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        .score-container {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .current-score {
+            color: #2ecc71;
+        }
+
+        .high-score {
+            color: #e74c3c;
+        }
+
+        .timer {
+            color: #f39c12;
+            font-size: 1em;
+            margin: 5px 0;
+        }
+
+        #gameCanvas {
+            border: 4px solid #1abc9c;
+            border-radius: 8px;
+            background: #1e3a1e;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+            display: block;
+            margin: 15px auto;
+        }
+
+        .controls {
+            margin-top: 20px;
+            font-size: 1em;
+            line-height: 1.5;
+            color: #bdc3c7;
+        }
+
+        .game-over {
+            color: #e74c3c;
+            font-size: 1.8em;
+            margin: 15px 0;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        .final-score {
+            color: #f39c12;
+            font-size: 1.4em;
+            margin: 10px 0;
+        }
+
+        button {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1.1em;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: linear-gradient(45deg, #2980b9, #3498db);
+            transform: translateY(-2px);
+        }
+
+        .start-message {
+            color: #f1c40f;
+            font-size: 1.1em;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .nokia-style {
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+
+        .bombs-info {
+            color: #e74c3c;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body class="theme-classic">
+    <div class="game-container nokia-style">
+        <h1>🐍 NOKIA SNAKE</h1>
+        
+        <div class="theme-selector">
+            <div class="theme-btn active" onclick="setTheme('classic')">Classic</div>
+            <div class="theme-btn" onclick="setTheme('neon')">Neon</div>
+            <div class="theme-btn" onclick="setTheme('retro')">Retro</div>
+            <div class="theme-btn" onclick="setTheme('ocean')">Ocean</div>
+        </div>
+        
+        <div class="score-container">
+            <div class="current-score">Score: <span id="score">0</span></div>
+            <div class="high-score">High: <span id="highScore">0</span></div>
+        </div>
+        
+        <div class="timer">Next bomb shuffle: <span id="bombTimer">30</span>s</div>
+        
+        <canvas id="gameCanvas" width="320" height="240"></canvas>
+        
+        <div id="startMessage" class="start-message">PRESS ARROW KEYS TO START</div>
+        
+        <div id="gameOverScreen" style="display: none;">
+            <div class="game-over">GAME OVER!</div>
+            <div class="final-score">Your Score: <span id="finalScore">0</span></div>
+            <div class="final-score" id="newHighScore" style="display: none; color: #f1c40f;">🎉 NEW HIGH SCORE! 🎉</div>
+            <button onclick="restartGame()">PLAY AGAIN</button>
+        </div>
+        
+        <div class="controls">
+            <strong>CONTROLS:</strong><br>
+            ↑↓←→ Arrow Keys to move<br>
+            Snake wraps around screen edges!<br>
+            <div class="bombs-info">💣 Bombs change position every 30s and with each point!</div>
+        </div>
+    </div>
+
+    <script>
+        // Get DOM elements
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const highScoreElement = document.getElementById('highScore');
+        const startMessage = document.getElementById('startMessage');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const finalScoreElement = document.getElementById('finalScore');
+        const newHighScoreElement = document.getElementById('newHighScore');
+        const bombTimerElement = document.getElementById('bombTimer');
+
+        // Game settings
+        const GRID_SIZE = 8;
+        const CANVAS_WIDTH = 320;
+        const CANVAS_HEIGHT = 240;
+        const TILE_COUNT_X = CANVAS_WIDTH / GRID_SIZE;
+        const TILE_COUNT_Y = CANVAS_HEIGHT / GRID_SIZE;
+
+        // Theme colors
+        const themes = {
+            classic: {
+                snake: '#00ff00',
+                snakeHead: '#00ff88',
+                food: '#ffff00',
+                bomb: '#ff0000',
+                bombCross: '#ffffff',
+                background: '#1e3a1e',
+                border: '#1abc9c'
+            },
+            neon: {
+                snake: '#00ffff',
+                snakeHead: '#00ff88',
+                food: '#ff00ff',
+                bomb: '#ff0080',
+                bombCross: '#ffffff',
+                background: '#0a0a0f',
+                border: '#00ffff'
+            },
+            retro: {
+                snake: '#90EE90',
+                snakeHead: '#32CD32',
+                food: '#FFD700',
+                bomb: '#8B0000',
+                bombCross: '#F5F5DC',
+                background: '#2F4F2F',
+                border: '#DAA520'
+            },
+            ocean: {
+                snake: '#20B2AA',
+                snakeHead: '#00CED1',
+                food: '#FF6347',
+                bomb: '#B22222',
+                bombCross: '#F0F8FF',
+                background: '#001f3f',
+                border: '#4682B4'
+            }
+        };
+
+        let currentTheme = 'classic';
+
+        // Game state
+        let gameState = {
+            snake: [{x: 20, y: 15}],
+            food: {x: 30, y: 15},
+            bombs: [],
+            direction: {x: 0, y: 0},
+            nextDirection: {x: 0, y: 0},
+            score: 0,
+            highScore: 0,
+            gameRunning: false,
+            gameStarted: false,
+            bombTimer: 30
+        };
+
+        let gameInterval = null;
+        let bombTimerInterval = null;
+        let savedHighScore = 0;
+
+        // Set theme
+        function setTheme(themeName) {
+            currentTheme = themeName;
+            document.body.className = `theme-${themeName}`;
+            
+            // Update active theme button
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update canvas border color
+            canvas.style.borderColor = themes[themeName].border;
+            
+            // Redraw game with new theme
+            if (gameState.gameStarted || !gameState.gameRunning) {
+                drawGame();
+            }
+        }
+
+        // Initialize the game
+        function initGame() {
+            gameState.snake = [{x: 20, y: 15}];
+            gameState.direction = {x: 0, y: 0};
+            gameState.nextDirection = {x: 0, y: 0};
+            gameState.score = 0;
+            gameState.gameRunning = false;
+            gameState.gameStarted = false;
+            gameState.highScore = savedHighScore;
+            gameState.bombs = [];
+            gameState.bombTimer = 30;
+            
+            generateFood();
+            generateBombs();
+            updateScoreDisplay();
+            updateBombTimer();
+            hideGameOver();
+            showStartMessage();
+            
+            // Clear intervals
+            if (gameInterval) {
+                clearInterval(gameInterval);
+                gameInterval = null;
+            }
+            if (bombTimerInterval) {
+                clearInterval(bombTimerInterval);
+                bombTimerInterval = null;
+            }
+            
+            drawGame();
+        }
+
+        // Generate bombs at random positions
+        function generateBombs() {
+            gameState.bombs = [];
+            const bombCount = Math.min(5 + Math.floor(gameState.score / 50), 12);
+            
+            for (let i = 0; i < bombCount; i++) {
+                let bombPos;
+                let attempts = 0;
+                do {
+                    bombPos = {
+                        x: Math.floor(Math.random() * TILE_COUNT_X),
+                        y: Math.floor(Math.random() * TILE_COUNT_Y)
+                    };
+                    attempts++;
+                } while ((isSnakePosition(bombPos.x, bombPos.y) || 
+                         isFoodPosition(bombPos.x, bombPos.y) ||
+                         isBombPosition(bombPos.x, bombPos.y) ||
+                         isNearSnakeHead(bombPos.x, bombPos.y)) && attempts < 50);
+                
+                if (attempts < 50) {
+                    gameState.bombs.push(bombPos);
+                }
+            }
+        }
+
+        // Generate food at random position
+        function generateFood() {
+            let newFood;
+            let attempts = 0;
+            do {
+                newFood = {
+                    x: Math.floor(Math.random() * TILE_COUNT_X),
+                    y: Math.floor(Math.random() * TILE_COUNT_Y)
+                };
+                attempts++;
+            } while ((isSnakePosition(newFood.x, newFood.y) || 
+                     isBombPosition(newFood.x, newFood.y)) && attempts < 50);
+            
+            gameState.food = newFood;
+        }
+
+        // Helper functions
+        function isSnakePosition(x, y) {
+            return gameState.snake.some(segment => segment.x === x && segment.y === y);
+        }
+
+        function isFoodPosition(x, y) {
+            return gameState.food.x === x && gameState.food.y === y;
+        }
+
+        function isBombPosition(x, y) {
+            return gameState.bombs.some(bomb => bomb.x === x && bomb.y === y);
+        }
+
+        function isNearSnakeHead(x, y) {
+            const head = gameState.snake[0];
+            const distance = Math.abs(head.x - x) + Math.abs(head.y - y);
+            return distance < 3;
+        }
+
+        // Start the game
+        function startGame() {
+            if (!gameState.gameStarted) {
+                gameState.gameStarted = true;
+                gameState.gameRunning = true;
+                hideStartMessage();
+                
+                // Start game loop
+                gameInterval = setInterval(() => {
+                    if (gameState.gameRunning) {
+                        updateGame();
+                        drawGame();
+                    }
+                }, 200);
+
+                // Start bomb timer
+                startBombTimer();
+            }
+        }
+
+        // Start bomb timer
+        function startBombTimer() {
+            gameState.bombTimer = 30;
+            bombTimerInterval = setInterval(() => {
+                if (gameState.gameRunning) {
+                    gameState.bombTimer--;
+                    updateBombTimer();
+                    
+                    if (gameState.bombTimer <= 0) {
+                        generateBombs();
+                        gameState.bombTimer = 30;
+                    }
+                }
+            }, 1000);
+        }
+
+        // Update game logic
+        function updateGame() {
+            if (!gameState.gameRunning) return;
+
+            if (gameState.nextDirection.x !== 0 || gameState.nextDirection.y !== 0) {
+                gameState.direction = {...gameState.nextDirection};
+            }
+
+            if (gameState.direction.x === 0 && gameState.direction.y === 0) {
+                return;
+            }
+
+            const head = gameState.snake[0];
+            let newHead = {
+                x: head.x + gameState.direction.x,
+                y: head.y + gameState.direction.y
+            };
+
+            // Wrap around screen edges
+            if (newHead.x < 0) newHead.x = TILE_COUNT_X - 1;
+            if (newHead.x >= TILE_COUNT_X) newHead.x = 0;
+            if (newHead.y < 0) newHead.y = TILE_COUNT_Y - 1;
+            if (newHead.y >= TILE_COUNT_Y) newHead.y = 0;
+
+            // Check collisions
+            for (let i = 1; i < gameState.snake.length; i++) {
+                if (newHead.x === gameState.snake[i].x && newHead.y === gameState.snake[i].y) {
+                    endGame();
+                    return;
+                }
+            }
+
+            if (isBombPosition(newHead.x, newHead.y)) {
+                endGame();
+                return;
+            }
+
+            gameState.snake.unshift(newHead);
+
+            // Check food collision
+            if (newHead.x === gameState.food.x && newHead.y === gameState.food.y) {
+                gameState.score += 10;
+                updateScoreDisplay();
+                generateFood();
+                
+                // Change bomb positions with each point!
+                generateBombs();
+                gameState.bombTimer = 30; // Reset timer
+            } else {
+                gameState.snake.pop();
+            }
+        }
+
+        // Draw the game with current theme
+        function drawGame() {
+            const theme = themes[currentTheme];
+            
+            // Clear canvas
+            ctx.fillStyle = theme.background;
+            ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+            // Draw bombs
+            ctx.fillStyle = theme.bomb;
+            gameState.bombs.forEach(bomb => {
+                ctx.fillRect(
+                    bomb.x * GRID_SIZE + 1,
+                    bomb.y * GRID_SIZE + 1,
+                    GRID_SIZE - 2,
+                    GRID_SIZE - 2
+                );
+                
+                // Bomb cross pattern
+                ctx.fillStyle = theme.bombCross;
+                ctx.fillRect(
+                    bomb.x * GRID_SIZE + 3,
+                    bomb.y * GRID_SIZE + 1,
+                    2,
+                    GRID_SIZE - 2
+                );
+                ctx.fillRect(
+                    bomb.x * GRID_SIZE + 1,
+                    bomb.y * GRID_SIZE + 3,
+                    GRID_SIZE - 2,
+                    2
+                );
+                ctx.fillStyle = theme.bomb;
+            });
+
+            // Draw snake
+            gameState.snake.forEach((segment, index) => {
+                if (index === 0) {
+                    ctx.fillStyle = theme.snakeHead;
+                } else {
+                    ctx.fillStyle = theme.snake;
+                }
+                
+                ctx.fillRect(
+                    segment.x * GRID_SIZE,
+                    segment.y * GRID_SIZE,
+                    GRID_SIZE - 1,
+                    GRID_SIZE - 1
+                );
+            });
+
+            // Draw food
+            ctx.fillStyle = theme.food;
+            ctx.fillRect(
+                gameState.food.x * GRID_SIZE,
+                gameState.food.y * GRID_SIZE,
+                GRID_SIZE - 1,
+                GRID_SIZE - 1
+            );
+        }
+
+        // Handle keyboard input
+        function handleKeyPress(event) {
+            const key = event.key.toLowerCase();
+            const currentDir = gameState.direction;
+
+            let newDirection = null;
+
+            switch(key) {
+                case 'arrowup':
+                    if (currentDir.y !== 1) {
+                        newDirection = {x: 0, y: -1};
+                    }
+                    break;
+                case 'arrowdown':
+                    if (currentDir.y !== -1) {
+                        newDirection = {x: 0, y: 1};
+                    }
+                    break;
+                case 'arrowleft':
+                    if (currentDir.x !== 1) {
+                        newDirection = {x: -1, y: 0};
+                    }
+                    break;
+                case 'arrowright':
+                    if (currentDir.x !== -1) {
+                        newDirection = {x: 1, y: 0};
+                    }
+                    break;
+            }
+
+            if (newDirection) {
+                gameState.nextDirection = newDirection;
+                if (!gameState.gameStarted) {
+                    startGame();
+                }
+                event.preventDefault();
+            }
+        }
+
+        // End the game
+        function endGame() {
+            gameState.gameRunning = false;
+            gameState.gameStarted = false;
+            
+            if (gameInterval) {
+                clearInterval(gameInterval);
+                gameInterval = null;
+            }
+            if (bombTimerInterval) {
+                clearInterval(bombTimerInterval);
+                bombTimerInterval = null;
+            }
+
+            let isNewHighScore = false;
+            if (gameState.score > gameState.highScore) {
+                gameState.highScore = gameState.score;
+                savedHighScore = gameState.score;
+                isNewHighScore = true;
+            }
+
+            showGameOver(isNewHighScore);
+        }
+
+        // Restart the game
+        function restartGame() {
+            initGame();
+        }
+
+        // UI helper functions
+        function updateScoreDisplay() {
+            scoreElement.textContent = gameState.score;
+            highScoreElement.textContent = gameState.highScore;
+        }
+
+        function updateBombTimer() {
+            bombTimerElement.textContent = gameState.bombTimer;
+        }
+
+        function showGameOver(isNewHighScore) {
+            finalScoreElement.textContent = gameState.score;
+            gameOverScreen.style.display = 'block';
+            startMessage.style.display = 'none';
+            
+            if (isNewHighScore) {
+                newHighScoreElement.style.display = 'block';
+            } else {
+                newHighScoreElement.style.display = 'none';
+            }
+            
+            updateScoreDisplay();
+        }
+
+        function hideGameOver() {
+            gameOverScreen.style.display = 'none';
+        }
+
+        function showStartMessage() {
+            startMessage.style.display = 'block';
+        }
+
+        function hideStartMessage() {
+            startMessage.style.display = 'none';
+        }
+
+        // Event listeners
+        document.addEventListener('keydown', handleKeyPress);
+
+        window.addEventListener('load', () => {
+            initGame();
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) > -1) {
+                e.preventDefault();
+            }
+        }, false);
+    </script>
+</body>
+</html>
